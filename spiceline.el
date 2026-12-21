@@ -941,10 +941,15 @@ out."
   (and (display-graphic-p) (image-type-available-p 'svg)))
 
 (defun spiceline--height ()
-  "Return the height of the mode line in pixels."
+  "Return the height of the mode line in pixels.
+The mode line is drawn with the buffer of its window current, so
+buffer-local face remappings such as `text-scale-mode' and a buffer-local
+`line-spacing' are ignored: they don't change the size of the mode line text."
   (if (integerp spiceline-height)
       spiceline-height
-    (round (* spiceline-height (default-line-height)))))
+    (let ((face-remapping-alist (default-value 'face-remapping-alist))
+          (line-spacing (default-value 'line-spacing)))
+      (round (* spiceline-height (default-line-height))))))
 
 (defun spiceline--svg (width height background color path)
   "Return a WIDTH by HEIGHT image of PATH in COLOR on BACKGROUND."
